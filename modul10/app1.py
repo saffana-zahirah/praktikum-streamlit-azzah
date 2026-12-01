@@ -14,7 +14,7 @@ st.set_page_config(
     layout="wide"
 )
 
-VERSI = "1.0"
+VERSI = "1.1"
 
 KOLOM_WAJIB = {
     "id_transaksi",
