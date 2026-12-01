@@ -34,12 +34,36 @@ st.caption(f"Praktikum 10 | Versi {VERSI}")
 st.divider()
 
 
+
 # 3. Membaca data
+st.sidebar.header("Unggah Data")
+
+file_upload = st.sidebar.file_uploader(
+    "Pilih file penjualan",
+    type=["xlsx", "csv"]
+)
+
 LOKASI_DATA = (
     Path(__file__).resolve().parent.parent
     / "data"
     / "penjualan.csv"
 )
+
+
+@st.cache_data
+def baca_data(path):
+    return pd.read_csv(path)
+
+
+if file_upload is None:
+    data = baca_data(LOKASI_DATA)
+
+elif file_upload.name.lower().endswith(".xlsx"):
+    data = pd.read_excel(file_upload)
+
+else:
+    data = pd.read_csv(file_upload)
+
 
 
 @st.cache_data
