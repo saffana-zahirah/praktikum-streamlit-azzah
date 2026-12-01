@@ -21,7 +21,7 @@ def rahasia(nama, bawaan=None):
     """Ambil nilai dari st.secrets; kembalikan nilai bawaan bila tidak ada."""
     try:
         return st.secrets[nama]
-    except (KeyError, FileNotFoundError):
+    except Exception:
         return bawaan
 
 
