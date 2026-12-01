@@ -3,6 +3,13 @@ import platform
 from pathlib import Path
 import pandas as pd
 import streamlit as st
+import platform
+from pathlib import Path
+import pandas as pd
+import streamlit as st
+
+st.write("APLIKASI MULAI DIJALANKAN")
+st.write("Lokasi file:", __file__)
 
 st.set_page_config(page_title="Dasbor Penjualan (Deploy)", layout="wide")
 
