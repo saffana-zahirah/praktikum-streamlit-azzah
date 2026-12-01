@@ -258,4 +258,17 @@ st.sidebar.divider()
 st.sidebar.caption(
     f"Dasbor Penjualan | Versi {VERSI}"
 )
+# 10. Informasi Lingkungan Server
+import platform
 
+import streamlit as st
+import pandas as pd
+
+st.divider()
+
+st.subheader("Informasi Lingkungan Server")
+
+st.write("Sistem Operasi:", platform.system())
+st.write("Versi Python:", platform.python_version())
+st.write("Versi Streamlit:", st.__version__)
+st.write("Versi Pandas:", pd.__version__)
