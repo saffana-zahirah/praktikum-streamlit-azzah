@@ -1,8 +1,8 @@
 
-
 # Praktikum 10: Dasbor Penjualan siap deploy
 
 from pathlib import Path
+import platform
 
 import pandas as pd
 import streamlit as st
@@ -14,7 +14,7 @@ st.set_page_config(
     layout="wide"
 )
 
-VERSI = "1.1"
+VERSI = "1.2"
 
 KOLOM_WAJIB = {
     "id_transaksi",
@@ -27,21 +27,56 @@ KOLOM_WAJIB = {
 }
 
 
-# 2. Judul aplikasi
+# 2. Login Admin dan Tamu
 st.title("📊 Dasbor Penjualan")
 st.caption(f"Praktikum 10 | Versi {VERSI}")
 
 st.divider()
 
+if "peran" not in st.session_state:
+    st.session_state.peran = None
+
+kode = st.text_input(
+    "Masukkan kode akses",
+    type="password"
+)
+
+if st.button("Masuk"):
+    if kode == st.secrets["kode_akses"]["admin"]:
+        st.session_state.peran = "admin"
+        st.rerun()
+
+    elif kode == st.secrets["kode_akses"]["tamu"]:
+        st.session_state.peran = "tamu"
+        st.rerun()
+
+    else:
+        st.error("Kode akses salah!")
+
+if st.session_state.peran is None:
+    st.info("Silakan masukkan kode akses untuk membuka dashboard.")
+    st.stop()
+
+st.sidebar.success(
+    f"Login sebagai: {st.session_state.peran.upper()}"
+)
+
+if st.sidebar.button("Keluar"):
+    st.session_state.peran = None
+    st.rerun()
 
 
 # 3. Membaca data
-st.sidebar.header("Unggah Data")
+if st.session_state.peran == "admin":
+    st.sidebar.header("Unggah Data")
 
-file_upload = st.sidebar.file_uploader(
-    "Pilih file penjualan",
-    type=["xlsx", "csv"]
-)
+    file_upload = st.sidebar.file_uploader(
+        "Pilih file penjualan",
+        type=["xlsx", "csv"]
+    )
+else:
+    file_upload = None
+
 
 LOKASI_DATA = (
     Path(__file__).resolve().parent.parent
@@ -55,30 +90,19 @@ def baca_data(path):
     return pd.read_csv(path)
 
 
-if file_upload is None:
-    data = baca_data(LOKASI_DATA)
-
-elif file_upload.name.lower().endswith(".xlsx"):
-    data = pd.read_excel(file_upload)
-
-else:
-    data = pd.read_csv(file_upload)
-
-
-
-@st.cache_data
-def baca_data(path):
-    return pd.read_csv(path)
-
-
 try:
-    if not LOKASI_DATA.exists():
-        st.error(
-            f"File data tidak ditemukan: {LOKASI_DATA}"
-        )
-        st.stop()
+    if file_upload is None:
+        if not LOKASI_DATA.exists():
+            st.error(f"File data tidak ditemukan: {LOKASI_DATA}")
+            st.stop()
 
-    data = baca_data(LOKASI_DATA)
+        data = baca_data(str(LOKASI_DATA))
+
+    elif file_upload.name.lower().endswith(".xlsx"):
+        data = pd.read_excel(file_upload)
+
+    else:
+        data = pd.read_csv(file_upload)
 
 except Exception as e:
     st.error(f"Gagal membaca data: {e}")
@@ -240,33 +264,35 @@ else:
     )
 
 
-    # 12. Download data
-    csv = data_filter.to_csv(
-        index=False
-    ).encode("utf-8")
+    # 12. Download khusus Admin
+    if st.session_state.peran == "admin":
+        csv = data_filter.to_csv(
+            index=False
+        ).encode("utf-8")
 
-    st.download_button(
-        label="Download Data CSV",
-        data=csv,
-        file_name="data_penjualan_filter.csv",
-        mime="text/csv"
-    )
+        st.download_button(
+            label="Download Data CSV",
+            data=csv,
+            file_name="data_penjualan_filter.csv",
+            mime="text/csv"
+        )
 
 
 # 13. Informasi aplikasi
 st.sidebar.divider()
+
 st.sidebar.caption(
     f"Dasbor Penjualan | Versi {VERSI}"
 )
-# 10. Informasi Lingkungan Server
-import platform
-
-import streamlit as st
-import pandas as pd
-
+# 14. Informasi lingkungan
 st.divider()
 
-st.subheader("Informasi Lingkungan Server")
+st.subheader("Informasi Lingkungan")
+
+if "LINGKUNGAN" in st.secrets:
+    st.success("MODE SERVER")
+else:
+    st.info("MODE LOKAL")
 
 st.write("Sistem Operasi:", platform.system())
 st.write("Versi Python:", platform.python_version())
